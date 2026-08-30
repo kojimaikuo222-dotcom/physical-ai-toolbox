@@ -2,7 +2,6 @@ from pathlib import Path
 
 import yaml
 
-
 ALLOWED_RESULT_STATUS = {
     "planned", "running", "positive", "negative", "mixed", "exploratory", "invalid"
 }

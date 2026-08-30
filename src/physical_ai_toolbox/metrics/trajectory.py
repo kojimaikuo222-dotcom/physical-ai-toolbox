@@ -1,3 +1,4 @@
+from itertools import pairwise
 from math import dist, sqrt
 
 Point3 = tuple[float, float, float]
@@ -13,7 +14,7 @@ def _require_points(points: tuple[Point3, ...], minimum: int) -> None:
 def path_length(points: tuple[Point3, ...]) -> float:
     """Return total Euclidean trajectory length."""
     _require_points(points, 2)
-    return sum(dist(a, b) for a, b in zip(points, points[1:]))
+    return sum(dist(a, b) for a, b in pairwise(points))
 
 
 def path_length_ratio(points: tuple[Point3, ...]) -> float:
@@ -36,16 +37,13 @@ def rms_jerk(points: tuple[Point3, ...], dt_s: float) -> float:
         raise ValueError("dt_s must be positive")
 
     velocities = tuple(
-        tuple((b[i] - a[i]) / dt_s for i in range(3))
-        for a, b in zip(points, points[1:])
+        tuple((b[i] - a[i]) / dt_s for i in range(3)) for a, b in pairwise(points)
     )
     accelerations = tuple(
-        tuple((b[i] - a[i]) / dt_s for i in range(3))
-        for a, b in zip(velocities, velocities[1:])
+        tuple((b[i] - a[i]) / dt_s for i in range(3)) for a, b in pairwise(velocities)
     )
     jerks = tuple(
-        tuple((b[i] - a[i]) / dt_s for i in range(3))
-        for a, b in zip(accelerations, accelerations[1:])
+        tuple((b[i] - a[i]) / dt_s for i in range(3)) for a, b in pairwise(accelerations)
     )
     squared_magnitudes = [sum(component * component for component in jerk) for jerk in jerks]
     return sqrt(sum(squared_magnitudes) / len(squared_magnitudes))
@@ -55,9 +53,7 @@ def temporal_jitter_ms(timestamps_s: tuple[float, ...]) -> float:
     """Return population standard deviation of adjacent sample intervals in milliseconds."""
     if len(timestamps_s) < 3:
         raise ValueError("at least three timestamps are required")
-    intervals_ms = tuple(
-        (b - a) * 1000.0 for a, b in zip(timestamps_s, timestamps_s[1:])
-    )
+    intervals_ms = tuple((b - a) * 1000.0 for a, b in pairwise(timestamps_s))
     if any(interval <= 0 for interval in intervals_ms):
         raise ValueError("timestamps must be strictly increasing")
     mean = sum(intervals_ms) / len(intervals_ms)

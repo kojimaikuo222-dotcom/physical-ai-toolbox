@@ -1,7 +1,7 @@
 import argparse
-from datetime import date
-from pathlib import Path
 import shutil
+from datetime import datetime
+from pathlib import Path
 
 parser = argparse.ArgumentParser()
 parser.add_argument("slug")
@@ -12,7 +12,7 @@ slug = args.slug.strip().lower().replace(" ", "-")
 if not slug or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in slug):
     raise SystemExit("slug must contain only lowercase letters, digits, and hyphens")
 
-today = date.today().isoformat()
+today = datetime.now().astimezone().date().isoformat()
 out = root / "experiments" / f"{today}-{slug}"
 if out.exists():
     raise SystemExit(f"already exists: {out}")

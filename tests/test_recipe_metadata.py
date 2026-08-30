@@ -4,7 +4,6 @@ import yaml
 
 from physical_ai_toolbox.schemas.maturity import MaturityLevel
 
-
 REQUIRED_HEADINGS = [
     "Goal", "Why It Matters", "Hardware", "Software", "Architecture", "Installation",
     "Run", "Expected Result", "Metrics", "Known Limitations", "Safety",
