@@ -1,0 +1,8 @@
+name: HandFrame
+fields:
+  timestamp_s: float
+  source: string
+  keypoints_3d: list[x,y,z]
+  confidence: float_0_to_1
+  joint_angles_rad: optional_list_float
+  wrist_pose_xyz_quat: optional_7_float

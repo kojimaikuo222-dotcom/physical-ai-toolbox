@@ -1,0 +1,4 @@
+command_rate_hz: 20
+max_normalized_step: 0.05
+require_explicit_enable: true
+emergency_stop_behavior: hold

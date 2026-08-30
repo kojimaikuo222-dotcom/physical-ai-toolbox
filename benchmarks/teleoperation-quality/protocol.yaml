@@ -1,0 +1,12 @@
+name: teleoperation-data-quality
+independent_variable: acquisition_method
+metrics:
+  - task_success
+  - completion_time_s
+  - path_length_ratio
+  - jerk
+  - correction_count
+  - temporal_jitter_ms
+  - demonstration_variance
+  - downstream_policy_success
+minimum_trials_per_condition: 20

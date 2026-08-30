@@ -1,0 +1,9 @@
+name: multimodal-intent
+conditions: [pose-only, emg-only, emg-plus-pose]
+metrics:
+  - earliest_reliable_detection_ms
+  - false_triggers_per_minute
+  - missed_intent_rate
+  - task_success
+  - cross_session_degradation
+minimum_trials_per_condition: 20

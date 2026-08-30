@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: Physical AI Toolbox
+message: "If this toolbox or its experiment protocols help your research, please cite this repository and the relevant upstream projects."
+type: software
+authors:
+  - family-names: Kojima
+    given-names: Ikuo
+version: 0.1.0
+date-released: 2026-08-30
+license: MIT

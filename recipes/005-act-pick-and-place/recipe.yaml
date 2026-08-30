@@ -1,0 +1,15 @@
+id: "005"
+slug: act-pick-and-place
+title: ACT Pick and Place
+maturity: concept
+goal: Establish ACT as the first learned-policy baseline under a fixed demonstration and trial budget.
+hardware: [robot-arm, hand-or-gripper, camera]
+software: [LeRobot, ACT]
+inputs: [demonstration_dataset]
+outputs: [policy_actions]
+safety_level: physical-low-speed
+upstream:
+  - name: LeRobot
+    url: https://github.com/huggingface/lerobot
+    license: Apache-2.0
+metrics: [success_rate, completion_time, interventions, inference_latency, failure_taxonomy]

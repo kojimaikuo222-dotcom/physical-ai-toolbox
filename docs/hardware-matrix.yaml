@@ -1,0 +1,52 @@
+hardware:
+  - category: dexterous-hand
+    brand: ROHand
+    model: A002
+    evidence: tested-by-me
+    notes: First baseline embodiment candidate.
+
+  - category: dexterous-hand
+    brand: ROHand
+    model: AP001
+    evidence: tested-by-me
+    notes: Force-capable dexterous hand candidate.
+
+  - category: dexterous-hand
+    brand: ROHand
+    model: AP002
+    evidence: tested-by-me
+    notes: Force/tactile-capable dexterous hand candidate.
+
+  - category: human-interface
+    brand: gForcePro+
+    model: 8-channel-EMG
+    evidence: tested-by-me
+    notes: First EMG source candidate; acquisition must remain source-adapter based.
+
+  - category: humanoid
+    brand: ENGINEAI
+    model: PM01
+    evidence: tested-by-me
+    notes: Whole-body retargeting research target.
+
+  - category: humanoid
+    brand: Unitree
+    model: G1
+    evidence: upstream-documented
+    upstream_url: https://github.com/YanjieZe/GMR
+
+  - category: robot-arm
+    brand: OpenArm
+    model: v2.0
+    evidence: partially-tested
+    notes: Candidate arm for LeRobot and dexterous-hand integration.
+
+  - category: robot-arm
+    brand: AUBO
+    model: collaborative-arm-series
+    evidence: tested-by-me
+
+  - category: robot-arm
+    brand: Realman
+    model: collaborative-arm-series
+    evidence: partially-tested

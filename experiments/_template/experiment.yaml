@@ -1,0 +1,12 @@
+id: YYYY-MM-DD-example
+date: YYYY-MM-DD
+title: Example Experiment
+question: What measurable question is being tested?
+hypothesis: What result would support or falsify the idea?
+hardware: []
+software_versions: []
+procedure: []
+metrics: []
+result_status: planned
+limitations: []
+next_step: Define the next experiment.

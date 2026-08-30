@@ -1,0 +1,21 @@
+name: Integration
+about: Propose a third-party hardware/framework integration
+title: "[Integration] "
+body:
+  - type: textarea
+    attributes: {label: Source device/framework}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Target device/framework}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Exact hardware brand/model}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Public API/documentation URL and license}
+    validations: {required: true}
+  - type: dropdown
+    attributes:
+      label: Desired evidence level
+      options: [tested-by-me, partially-tested, upstream-documented, concept-only]
+    validations: {required: true}

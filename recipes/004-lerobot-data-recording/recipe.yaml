@@ -1,0 +1,15 @@
+id: "004"
+slug: lerobot-data-recording
+title: LeRobot Data Recording
+maturity: concept
+goal: Record synchronized robot, hand, camera, and optional biosignal/contact streams without destroying native timing.
+hardware: [camera, robot-or-hand]
+software: [LeRobot]
+inputs: [robot_state, camera, optional_emg, optional_hand_pose, optional_force, optional_tactile]
+outputs: [dataset]
+safety_level: physical-low-speed
+upstream:
+  - name: LeRobot
+    url: https://github.com/huggingface/lerobot
+    license: Apache-2.0
+metrics: [dropped_samples, timestamp_skew, episode_completeness]

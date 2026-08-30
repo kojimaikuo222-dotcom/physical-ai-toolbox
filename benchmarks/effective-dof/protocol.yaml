@@ -1,0 +1,13 @@
+name: effective-dof
+primary_hypothesis: More nominal DOF does not guarantee higher task utility under fixed data, control, and time budgets.
+record:
+  - nominal_dof
+  - effective_control_dimensions
+  - coupling_constraints
+  - sensing
+  - calibration_time_s
+  - demonstration_count
+  - controller_complexity
+  - task_success
+  - failure_modes
+minimum_trials_per_condition: 20

@@ -1,0 +1,6 @@
+name: BodyPoseFrame
+fields:
+  timestamp_s: float
+  source: string
+  bodies: map[name_to_pose]
+  confidence: optional_float_0_to_1

@@ -1,0 +1,76 @@
+software:
+  - name: LeRobot
+    role: robot/teleoperator/camera plugins, dataset, policies
+    upstream_url: https://github.com/huggingface/lerobot
+    code_license: Apache-2.0
+    usage_class: production-eligible
+    notes: Third-party plugins are auto-discovered by lerobot_robot_, lerobot_teleoperator_, and lerobot_camera_ package prefixes.
+
+  - name: dex-retargeting
+    role: human-hand to robot-hand retargeting
+    upstream_url: https://github.com/dexsuite/dex-retargeting
+    code_license: MIT
+    usage_class: production-eligible
+    notes: Current package declares Python >=3.7,<3.13; use an isolated Python 3.12 environment for this integration.
+
+  - name: LibEMG
+    role: real-time and offline EMG processing
+    upstream_url: https://github.com/LibEMG/libemg
+    code_license: MIT
+    usage_class: production-eligible
+
+  - name: GMR
+    role: whole-body human-to-humanoid motion retargeting
+    upstream_url: https://github.com/YanjieZe/GMR
+    code_license: MIT
+    usage_class: research-integration
+    notes: Upstream documents ENGINEAI PM01 and Unitree G1 robot configurations.
+
+  - name: ros2_control
+    role: standard ROS 2 hardware/control interfaces
+    upstream_url: https://github.com/ros-controls/ros2_control
+    code_license: Apache-2.0
+    usage_class: production-eligible
+
+  - name: MoveIt2
+    role: manipulation and motion planning
+    upstream_url: https://github.com/moveit/moveit2
+    code_license: BSD-3-Clause
+    usage_class: production-eligible
+
+  - name: cuRobo
+    role: accelerated kinematics, collision and motion generation
+    upstream_url: https://github.com/NVlabs/curobo
+    code_license: Apache-2.0
+    usage_class: optional-research
+
+  - name: ACT
+    role: action-chunking imitation-learning reference
+    upstream_url: https://github.com/tonyzhaozh/act
+    code_license: MIT
+    usage_class: reference
+
+  - name: Diffusion Policy
+    role: diffusion-based visuomotor policy reference
+    upstream_url: https://github.com/real-stanford/diffusion_policy
+    code_license: MIT
+    usage_class: reference
+
+  - name: DexGraspNet
+    role: dexterous grasp dataset/research
+    upstream_url: https://github.com/PKU-EPIC/DexGraspNet
+    code_license: CC-BY-NC-4.0
+    usage_class: research-only
+    notes: Non-commercial restriction requires separation from commercial-looking workflows.
+
+  - name: ROS Physical AI Demos
+    role: ROS 2 plus LeRobot record-train-deploy reference architecture
+    upstream_url: https://github.com/ros-physical-ai/demos
+    code_license: Apache-2.0
+    usage_class: reference
+
+  - name: ROBOTIS Physical AI Tools
+    role: LeRobot plus ROS 2 development interface reference
+    upstream_url: https://github.com/ROBOTIS-GIT/physical_ai_tools
+    code_license: Apache-2.0
+    usage_class: reference

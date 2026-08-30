@@ -1,0 +1,15 @@
+id: "001"
+slug: rohand-basic-control
+title: ROHand Basic Control
+maturity: experimental
+goal: Establish a safe normalized command/state baseline before adding retargeting or learning.
+hardware:
+  - ROHand A002
+  - ROHand AP001
+  - ROHand AP002
+software: []
+inputs: [normalized_joint_target]
+outputs: [hardware_state_log]
+safety_level: physical-low-speed
+upstream: []
+metrics: [cycle_success_rate, communication_errors, action_limit_violations]

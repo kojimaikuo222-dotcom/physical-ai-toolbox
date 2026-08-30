@@ -1,0 +1,15 @@
+id: "002"
+slug: emg-to-hand-gesture
+title: EMG to Hand Gesture
+maturity: concept
+goal: Measure whether a simple EMG intent pipeline can control four hand states with low false-trigger rate.
+hardware: [gForcePro+ 8-channel-EMG, ROHand A002/AP001/AP002]
+software: [LibEMG]
+inputs: [emg]
+outputs: [DiscreteIntent]
+safety_level: physical-low-speed
+upstream:
+  - name: LibEMG
+    url: https://github.com/LibEMG/libemg
+    license: MIT
+metrics: [balanced_accuracy, false_triggers_per_minute, intent_to_action_latency, task_success]

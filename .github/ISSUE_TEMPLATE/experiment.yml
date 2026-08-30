@@ -1,0 +1,19 @@
+name: Experiment
+about: Propose or record a reproducible experiment
+title: "[Experiment] "
+body:
+  - type: textarea
+    attributes: {label: Question}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Hardware brand/model}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Metric and trial protocol}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Upstream dependencies and licenses}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Safety note}
+    validations: {required: true}

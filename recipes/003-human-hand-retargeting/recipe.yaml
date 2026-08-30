@@ -1,0 +1,15 @@
+id: "003"
+slug: human-hand-retargeting
+title: Human Hand Retargeting
+maturity: concept
+goal: Convert two human-hand input sources into one HandFrame representation and retarget it to a dexterous hand.
+hardware: [ROHand A002/AP001/AP002]
+software: [dex-retargeting]
+inputs: [HandFrame]
+outputs: [robot_joint_targets]
+safety_level: physical-low-speed
+upstream:
+  - name: dex-retargeting
+    url: https://github.com/dexsuite/dex-retargeting
+    license: MIT
+metrics: [fingertip_error, temporal_jitter, end_to_end_latency, joint_limit_violations, task_success]

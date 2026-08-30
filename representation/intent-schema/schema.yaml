@@ -1,0 +1,9 @@
+discrete_intent:
+  timestamp_s: float
+  label: string
+  confidence: float_0_to_1
+continuous_intent:
+  timestamp_s: float
+  values: list_float
+  semantic_definition: list_string
+  confidence: float_0_to_1

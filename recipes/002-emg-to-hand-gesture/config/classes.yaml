@@ -1,0 +1,5 @@
+classes: [rest, open, close, pinch]
+window_ms: 200
+increment_ms: 50
+confidence_threshold: 0.70
+consecutive_confirmations: 2

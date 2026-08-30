@@ -1,0 +1,18 @@
+id: "006"
+slug: whole-body-plus-hand
+title: Whole Body + Hand
+maturity: research
+goal: Synchronize whole-body retargeting and independent dexterous-hand retargeting on a stationary humanoid.
+hardware: [ENGINEAI PM01, Unitree G1]
+software: [GMR, dex-retargeting]
+inputs: [body_pose, HandFrame]
+outputs: [humanoid_body_target, hand_target]
+safety_level: stationary-humanoid
+upstream:
+  - name: GMR
+    url: https://github.com/YanjieZe/GMR
+    license: MIT
+  - name: dex-retargeting
+    url: https://github.com/dexsuite/dex-retargeting
+    license: MIT
+metrics: [latency, jitter, joint_limit_violations, synchronized_duration]

@@ -1,0 +1,15 @@
+id: "000"
+slug: example-recipe
+title: Example Recipe
+maturity: concept
+goal: One measurable sentence.
+hardware: []
+software: []
+inputs: []
+outputs: []
+safety_level: simulation-only
+upstream:
+  - name: example
+    url: https://github.com/example/example
+    license: MIT
+metrics: []
