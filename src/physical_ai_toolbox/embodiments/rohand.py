@@ -143,13 +143,14 @@ class OHandSdkBackend:
         self.identity: DeviceIdentity | None = None
         self._state_known = False
         self._enabled = False
+        self._model_verified = False
 
     def connect(self) -> DeviceIdentity:
         try:
             self._sdk = self._sdk_factory(self.config)
-            protocol = self._sdk_call("HAND_GetProtocolVersion", self.config.hand_id)
-            hardware = self._sdk_call("HAND_GetHardwareVersion", self.config.hand_id)
-            firmware = self._sdk_call("HAND_GetFirmwareVersion", self.config.hand_id)
+            protocol, protocol_generation = self._read_protocol_version()
+            hardware, hardware_model = self._read_hardware_version()
+            firmware = self._read_firmware_version()
         except ROHandError:
             self._reset_connection()
             raise
@@ -158,12 +159,12 @@ class OHandSdkBackend:
             raise SdkError(str(exc)) from exc
 
         profile = MODEL_PROFILES[self.config.model]
-        if str(protocol) != profile.protocol_generation or str(hardware) != self.config.model.value:
+        if protocol_generation != profile.protocol_generation:
             self._reset_connection()
             raise SdkError(
-                f"identity mismatch: expected {profile.protocol_generation}/{self.config.model.value}, "
-                f"got {protocol}/{hardware}"
+                f"identity mismatch: expected {profile.protocol_generation}, got {protocol}"
             )
+        self._model_verified = hardware_model
         self.identity = DeviceIdentity(
             model=self.config.model,
             protocol_version=str(protocol),
@@ -191,6 +192,8 @@ class OHandSdkBackend:
             self._state_known = False
             self._enabled = False
             raise SdkError(str(exc)) from exc
+        if isinstance(result, tuple):
+            result = result[0]
         if result not in (None, 0, True) or remote_error:
             self._state_known = False
             self._enabled = False
@@ -211,23 +214,37 @@ class OHandSdkBackend:
         self._require_connected()
         if not self._state_known:
             raise BackendStateError("writes require a known state")
+        if not self._model_verified:
+            raise BackendStateError("writes require verified hardware model")
         self._enabled = True
 
     def write_positions(self, normalized_logical_targets: tuple[float, ...]) -> None:
         self._require_connected()
         if not self._state_known:
             raise BackendStateError("writes require a known state")
+        if not self._model_verified:
+            raise BackendStateError("writes require verified hardware model")
         if not self._enabled:
             raise BackendStateError("writes require explicit enable")
         values = _validated_normalized_positions(normalized_logical_targets)
         logical_targets = [round(value * 65535) for value in values]
         try:
-            result = self._sdk_call(
-                "HAND_SetFingerPosAll",
-                self.config.hand_id,
-                logical_targets,
-                self.config.command_speed,
-            )
+            try:
+                result = self._sdk_call(
+                    "HAND_SetFingerPosAll",
+                    self.config.hand_id,
+                    logical_targets,
+                    self.config.command_speed,
+                )
+            except TypeError:
+                result = self._sdk_call(
+                    "HAND_SetFingerPosAll",
+                    self.config.hand_id,
+                    logical_targets,
+                    [self.config.command_speed] * len(SEMANTIC_ACTUATORS),
+                    len(SEMANTIC_ACTUATORS),
+                    [],
+                )
         except Exception as exc:
             self._enabled = False
             raise SdkError(str(exc)) from exc
@@ -238,17 +255,78 @@ class OHandSdkBackend:
     def close(self) -> None:
         self._reset_connection()
 
+    def _read_protocol_version(self) -> tuple[str, str]:
+        method = self._sdk_method("HAND_GetProtocolVersion")
+        try:
+            result = method(self.config.hand_id)
+            if isinstance(result, str):
+                return result, result
+        except TypeError:
+            pass
+        major = [0]
+        minor = [0]
+        remote_error: list[object] = []
+        result = method(self.config.hand_id, major, minor, remote_error)
+        error, values = _split_sdk_result(result, (major[0], minor[0]))
+        if error not in (None, 0, True) or remote_error:
+            raise SdkError(f"protocol version read failed: result={result!r}")
+        major_value, minor_value = values
+        version = f"{major_value}.{minor_value}"
+        generation = "Gen2" if major_value >= 3 else "Gen1"
+        return version, generation
+
+    def _read_hardware_version(self) -> tuple[str, bool]:
+        method = self._sdk_method("HAND_GetHardwareVersion")
+        try:
+            result = method(self.config.hand_id)
+            if isinstance(result, str):
+                return result, result == self.config.model.value
+        except TypeError:
+            pass
+        hw_type = [0]
+        hw_version = [0]
+        boot_version = [0]
+        remote_error: list[object] = []
+        result = method(self.config.hand_id, hw_type, hw_version, boot_version, remote_error)
+        error, values = _split_sdk_result(result, (hw_type[0], hw_version[0], boot_version[0]))
+        if error not in (None, 0, True) or remote_error:
+            raise SdkError(f"hardware version read failed: result={result!r}")
+        type_value, version_value, boot_value = values
+        return f"{type_value}:{version_value}:{boot_value}", False
+
+    def _read_firmware_version(self) -> str:
+        method = self._sdk_method("HAND_GetFirmwareVersion")
+        try:
+            result = method(self.config.hand_id)
+            if isinstance(result, str):
+                return result
+        except TypeError:
+            pass
+        major = [0]
+        minor = [0]
+        revision = [0]
+        remote_error: list[object] = []
+        result = method(self.config.hand_id, major, minor, revision, remote_error)
+        error, values = _split_sdk_result(result, (major[0], minor[0], revision[0]))
+        if error not in (None, 0, True) or remote_error:
+            raise SdkError(f"firmware version read failed: result={result!r}")
+        major_value, minor_value, revision_value = values
+        return f"{major_value}.{minor_value}.{revision_value}"
+
     def _require_connected(self) -> None:
         if self._sdk is None or self.identity is None:
             raise BackendStateError("backend is not identity-verified")
 
     def _sdk_call(self, method_name: str, *args: object) -> object:
+        return self._sdk_method(method_name)(*args)
+
+    def _sdk_method(self, method_name: str) -> Callable[..., object]:
         if self._sdk is None:
             raise BackendStateError("backend is not connected")
         method = getattr(self._sdk, method_name, None)
         if method is None:
             raise SdkError(f"public SDK method is unavailable: {method_name}")
-        return method(*args)
+        return method
 
     def _reset_connection(self) -> None:
         sdk = self._sdk
@@ -256,22 +334,51 @@ class OHandSdkBackend:
             close = getattr(sdk, "close", None)
             if close is not None:
                 close()
+            else:
+                private_data = getattr(sdk, "get_private_data", lambda: None)()
+                serial_close = getattr(private_data, "close", None)
+                if serial_close is not None:
+                    serial_close()
         self._sdk = None
         self.identity = None
         self._state_known = False
         self._enabled = False
+        self._model_verified = False
 
 
 def _default_sdk_factory(config: ROHandConfig) -> object:
     """Construct the public SDK lazily; importing this module remains side-effect free."""
     try:
-        import ohand_serial_sdkpy
+        from ohand.constants import HAND_PROTOCOL_UART
+        from ohand.interface.uart import (
+            Serial_Init,
+            delay_milli_seconds_impl,
+            get_milli_seconds_impl,
+            recv_data_impl,
+            send_data_impl,
+        )
+        from ohand.OHandSerialAPI import OHandSerialAPI
     except ImportError as exc:
         raise SdkError("install the optional 'rohand' dependency to use the SDK backend") from exc
-    factory = getattr(ohand_serial_sdkpy, "SerialCtrl", None)
-    if factory is None:
-        raise SdkError("installed OHand SDK does not expose public SerialCtrl")
-    return factory(config.port, config.baudrate, config.master_id)
+    serial_port = Serial_Init(port_name=config.port, baudrate=config.baudrate)
+    if serial_port is None:
+        raise SdkError(f"unable to open serial port {config.port}")
+    sdk = OHandSerialAPI(
+        serial_port,
+        HAND_PROTOCOL_UART,
+        config.master_id,
+        send_data_impl,
+        recv_data_impl,
+    )
+    sdk.HAND_SetTimerFunction(get_milli_seconds_impl, delay_milli_seconds_impl)
+    sdk.HAND_SetCommandTimeOut(255)
+    return sdk
+
+
+def _split_sdk_result(result: object, values: tuple[object, ...]) -> tuple[object, tuple[object, ...]]:
+    if isinstance(result, tuple) and result:
+        return result[0], tuple(result[1:]) or values
+    return result, values
 
 
 def _validated_logical_positions(values: Iterable[object]) -> tuple[int, ...]:

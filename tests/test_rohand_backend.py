@@ -214,3 +214,46 @@ def test_sdk_read_error_clears_enablement():
         backend.read_state()
     with pytest.raises(BackendStateError, match="state"):
         backend.enable_writes()
+
+
+class ActualShapeSdk:
+    """Fake with the public SDK's mutable-output signatures."""
+
+    def __init__(self):
+        self.calls = []
+
+    def HAND_GetProtocolVersion(self, hand_id, major, minor, remote_err):
+        self.calls.append("protocol")
+        major[0], minor[0] = 3, 0
+        return 0, major[0], minor[0]
+
+    def HAND_GetHardwareVersion(self, hand_id, hw_type, hw_ver, boot_version, remote_err):
+        self.calls.append("hardware")
+        hw_type[0], hw_ver[0], boot_version[0] = 1, 1, 0x0100
+        return 0, hw_type[0], hw_ver[0], boot_version[0]
+
+    def HAND_GetFirmwareVersion(self, hand_id, major, minor, revision, remote_err):
+        self.calls.append("firmware")
+        major[0], minor[0], revision[0] = 1, 2, 3
+        return 0, major[0], minor[0], revision[0]
+
+    def HAND_GetFingerPosAll(self, hand_id, target_pos, current_pos, motor_cnt, remote_err):
+        self.calls.append("read")
+        target_pos[:] = [1000, 2000, 3000, 4000, 5000, 6000]
+        current_pos[:] = [900, 1900, 2900, 3900, 4900, 5900]
+        motor_cnt[0] = 6
+        return 0, target_pos, current_pos
+
+
+def test_adapter_accepts_public_sdk_mutable_output_signatures():
+    sdk = ActualShapeSdk()
+    backend = OHandSdkBackend(ap001_config(), sdk_factory=lambda config: sdk)
+
+    identity = backend.connect()
+    state = backend.read_state()
+
+    assert identity.protocol_version == "3.0"
+    assert identity.hardware_version == "1:1:256"
+    assert identity.firmware_version == "1.2.3"
+    assert state.target_logical_position == (1000, 2000, 3000, 4000, 5000, 6000)
+    assert sdk.calls == ["protocol", "hardware", "firmware", "read"]
