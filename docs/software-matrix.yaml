@@ -1,4 +1,12 @@
 software:
+  - name: OHand Serial SDK
+    role: optional public serial adapter for Recipe 001 ROHand integration
+    upstream_url: https://github.com/oymotion/ohand_serial_sdk_python
+    code_license: BSD-3-Clause
+    usage_class: optional-research
+    pinned_revision: 2e95b77dbe7a9d1a2ef8d9f3d0838025f0384e02
+    notes: USB-RS485 is treated as an electrical/transport layer; protocol operations remain in the public SDK.
+
   - name: LeRobot
     role: robot/teleoperator/camera plugins, dataset, policies
     upstream_url: https://github.com/huggingface/lerobot

@@ -11,5 +11,14 @@ software: []
 inputs: [normalized_joint_target]
 outputs: [hardware_state_log]
 safety_level: physical-low-speed
-upstream: []
+hardware_verification_target: ROHand AP001
+hardware_pending:
+  - ROHand A002
+  - ROHand AP002
+upstream:
+  - name: OHand Serial SDK
+    url: https://github.com/oymotion/ohand_serial_sdk_python
+    license: BSD-3-Clause
+    revision: 2e95b77dbe7a9d1a2ef8d9f3d0838025f0384e02
+    usage: optional serial adapter; public SDK owns protocol operations
 metrics: [cycle_success_rate, communication_errors, action_limit_violations]
