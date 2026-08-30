@@ -19,7 +19,8 @@ class RunConfig:
         try:
             model = ROHandModel(self.model)
         except ValueError as exc:
-            raise ValueError(f"model must be one of {', '.join(MODEL_PROFILES)}") from exc
+            choices = ", ".join(item.value for item in MODEL_PROFILES)
+            raise ValueError(f"model must be one of {choices}") from exc
         if not self.port.strip():
             raise ValueError("port must be explicitly supplied")
         if not 0 <= self.hand_id <= 255:

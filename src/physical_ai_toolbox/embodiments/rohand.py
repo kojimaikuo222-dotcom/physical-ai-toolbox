@@ -9,11 +9,11 @@ import platform
 import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import Enum
 from typing import Protocol
 
 
-class ROHandModel(StrEnum):
+class ROHandModel(str, Enum):
     A002 = "A002"
     AP001 = "AP001"
     AP002 = "AP002"
