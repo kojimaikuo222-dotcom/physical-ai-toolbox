@@ -1,7 +1,6 @@
 import math
 from collections.abc import Iterable
 
-
 ACTUATOR_COUNT = 6
 DEFAULT_MAX_STEP = 0.05
 FIRST_MOVEMENT_STEP = 0.01
