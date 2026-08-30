@@ -1,4 +1,11 @@
 command_rate_hz: 20
 max_normalized_step: 0.05
+first_movement_step: 0.01
 require_explicit_enable: true
 emergency_stop_behavior: hold
+transport: serial
+port: /explicit/operating-system/device/path
+baudrate: 115200
+model: AP001
+hand_id: 2
+master_id: 1

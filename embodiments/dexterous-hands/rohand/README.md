@@ -4,7 +4,15 @@ Third-party integration notes for these exact dexterous-hand models.
 
 ## Boundary
 
-This toolbox does not replace firmware, protocol documentation, or an official SDK. Hardware transport must use a publicly available interface and remain isolated behind the embodiment layer.
+This toolbox does not replace firmware, protocol documentation, or the public OHand Serial SDK. Hardware transport remains isolated behind the embodiment layer. USB-RS485 describes the electrical/transport path and does not imply Modbus.
+
+## v0.1 verification scope
+
+AP001 is the sole physical-verification target because it is the available first-test hand. A002 and AP002 have architecture-level profiles only and remain hardware-pending.
+
+## Profiles
+
+All three profiles use the semantic order `thumb, index, middle, ring, little, thumb_rotation` and six logical position actuators. Protocol generation and capabilities are checked at runtime; profile presence is not hardware evidence.
 
 ## First questions to verify per model
 
