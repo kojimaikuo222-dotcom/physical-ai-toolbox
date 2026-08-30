@@ -17,12 +17,12 @@ def test_duplicate_brand_model_rejected():
 def test_software_matrix_requires_license(tmp_path: Path):
     path = tmp_path / "software.yaml"
     path.write_text(
-        "software:
+        """software:
   - name: X
     role: test
     upstream_url: https://example.com
     usage_class: reference
-",
+""",
         encoding="utf-8",
     )
     with pytest.raises(ValueError):

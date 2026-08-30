@@ -20,7 +20,7 @@
 - Keep “tested”, “partially tested”, “upstream documented”, and “concept” clearly distinct.
 - Every executable Recipe must document expected output, known limitations, safety, dependencies, license, and experiment result.
 - Every dependency entry must record code license separately from dataset/model license.
-- Initial stable runtime floor: Python >=3.10,<3.13.
+- Core runtime: Python >=3.10,<3.14; optional integrations may impose stricter environments (dex-retargeting currently requires Python <3.13).
 - Initial ROS target where ROS is used: ROS 2 Jazzy.
 - No VLA training is required for v0.1.
 - No claim of universal robot-hand API standardization is allowed in v0.1.
@@ -356,7 +356,7 @@ Expected: PASS.
 - [ ] **Step 7: Add project packaging**
 
 `pyproject.toml`:
-- Python >=3.10,<3.13
+- Core Python >=3.10,<3.14; isolate optional integrations with stricter dependency bounds
 - dependencies: `pyyaml>=6.0`
 - dev: `pytest>=8`, `ruff>=0.6`
 - Ruff line length 100
