@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-30
 
-**Status:** Approved in chat; awaiting review of this written specification
+**Status:** Revised after review; awaiting approval of this written specification
 
 **Scope:** Recipe 001 — ROHand Basic Control
 
@@ -10,17 +10,18 @@
 
 ## Objective
 
-Turn Recipe 001 from a normalization-only protocol into the first hardware-backed experiment while preserving the existing normalized safety boundary and keeping all vendor communication behind a thin adapter.
+Turn Recipe 001 from a normalization-only protocol into the first hardware-backed experiment while preserving the existing normalized safety boundary and keeping all vendor communication behind a thin adapter. ROHand AP001 is the sole v0.1 physical-verification target because it is the hardware available for the first real test.
 
-The implementation must support the software path on macOS, Linux, and Windows. The first transport is serial, with USB-RS485 as the preferred host connection candidate. CAN and ROS 2 remain optional future backends. No transport behavior, register map, packet framing, checksum, or other proprietary protocol logic will be copied into this repository.
+The implementation must support the software path on macOS, Linux, and Windows. The first transport is serial, with USB-RS485 as the preferred host connection candidate. USB-RS485 describes the electrical/host transport layer only; it does not imply Modbus. The selected backend communicates through the public OHand Serial SDK. CAN and ROS 2 remain optional future backends. No transport behavior, register map, packet framing, checksum, or other proprietary protocol logic will be copied into this repository.
 
 ## Non-goals
 
 - Reimplementing OYMotion SerialCtrl, Modbus-RTU register mapping, CAN framing, firmware behavior, or calibration logic.
 - Claiming that OYMotion officially supports macOS when its published Python SDK documentation lists Windows and Linux.
 - Assuming that A002, AP001, and AP002 have identical firmware, protocol generation, force sensing, tactile sensing, limits, or recovery behavior.
+- Claiming a hardware-verified result for A002 or AP002 in v0.1; both remain profile-defined and hardware-pending.
 - Adding LeRobot, ROS 2, retargeting, EMG, force control, tactile control, automatic calibration, or policy control to Recipe 001.
-- Automatically selecting a device when more than one serial candidate is present.
+- Automatically selecting a serial device under any discovery result, including when only one candidate is present.
 - Opening a serial port or sending any device request during ordinary test execution, import, object construction, configuration validation, or port enumeration.
 
 ## Public upstream dependency
@@ -73,7 +74,7 @@ CI will test Python 3.12 and 3.13 on macOS, Ubuntu, and Windows. Hardware tests 
 
 ### Serial backend: first implementation
 
-The first backend uses the public SDK with an explicit serial port. It is intended for a direct UART connection exposed as a host serial device or for a USB-RS485 converter, depending on the exact hand and adapter configuration.
+The first backend uses the public OHand Serial SDK with an explicit serial port. It is intended for a direct UART connection exposed as a host serial device or for a USB-RS485 converter, depending on the exact hand and adapter configuration. USB-RS485 identifies the electrical and transport path between the host and hand; it does not select or imply Modbus-RTU. Protocol framing and device operations remain entirely inside the public SDK.
 
 The toolbox will not guess the electrical interface from a device path. The user must confirm the actual wiring, power, grounding, device communication mode, and adapter type from the relevant public hardware documentation.
 
@@ -83,7 +84,7 @@ Serial configuration contains:
 transport: serial
 port: /explicit/operating-system/device/path
 baudrate: 115200
-model: AP002  # one of A002, AP001, or AP002
+model: AP001  # v0.1 physical-verification target; profiles also exist for A002 and AP002
 hand_id: 2    # explicit value confirmed by the user
 master_id: 1
 ```
@@ -118,6 +119,16 @@ The initial semantic actuator order is:
 thumb, index, middle, ring, little, thumb_rotation
 ```
 
+The v0.1 physical-verification scope is deliberately narrower than the profile scope:
+
+| Model | v0.1 role | Evidence status before a physical run |
+|---|---|---|
+| A002 | Architecture-level profile only | `hardware-pending` |
+| AP001 | Sole physical-verification target | `hardware-pending` until the approved AP001 procedure passes |
+| AP002 | Architecture-level profile only | `hardware-pending` |
+
+After a successful physical procedure, only the exact tested AP001 setup may be marked `hardware-verified`. A002 and AP002 remain profile-defined and `hardware-pending`; profile presence is not evidence of physical compatibility.
+
 Each profile records its expected protocol generation, actuator count, semantic names, and verified capabilities. A profile mismatch prevents hardware enablement. A returned protocol or hardware version is logged as evidence; it is not treated as reliable automatic model identification unless the public interface provides an unambiguous documented mapping.
 
 Only normalized logical position is enabled in this milestone. Force, tactile, current, velocity, and health fields remain unavailable unless a later model-specific experiment defines and verifies their semantics.
@@ -125,10 +136,10 @@ Only normalized logical position is enabled in this milestone. Force, tactile, c
 ## Architecture
 
 ```text
-normalized requested target
+normalized logical requested target
           |
           v
-existing normalized clamp
+existing normalized logical clamp
           |
           v
 explicit-enable + state-known + step + rate safety gate
@@ -146,9 +157,9 @@ public OYMotion Python SDK
 explicit serial device
 ```
 
-The existing recipe normalization function remains the source of the closed `[0.0, 1.0]` convention. It will be extended with vector validation and step limiting rather than replaced with vendor units.
+The existing recipe normalization function remains the source of the closed `[0.0, 1.0]` normalized logical position convention. It will be extended with vector validation and step limiting rather than replaced with vendor units.
 
-The hardware backend accepts only targets that have already passed the safety gate. It still validates dimensions and bounds defensively. The backend converts normalized values to the SDK's public logical position range immediately before calling the SDK and converts state back to normalized values immediately after reading it.
+The hardware backend accepts only normalized logical targets that have already passed the safety gate. It still validates dimensions and bounds defensively. The backend converts normalized logical positions to the SDK's public logical position range immediately before calling the SDK and converts state back to normalized logical positions immediately after reading it.
 
 ## Components and files
 
@@ -225,7 +236,7 @@ The semantic contract is intentionally small:
 class ROHandBackend(Protocol):
     def connect(self) -> DeviceIdentity: ...
     def read_state(self) -> ROHandState: ...
-    def write_positions(self, normalized_targets: tuple[float, ...]) -> None: ...
+    def write_positions(self, normalized_logical_targets: tuple[float, ...]) -> None: ...
     def close(self) -> None: ...
 ```
 
@@ -252,7 +263,7 @@ Discovery and identification are deliberately separate.
 - serial number when available;
 - USB location when available.
 
-Candidates may be ranked using descriptive metadata such as CH340 or USB serial, but metadata is not sufficient to identify a ROHand. Zero candidates produces a clear error. More than one plausible candidate requires explicit user selection.
+Candidates may be ranked using descriptive metadata such as CH340 or USB serial, but metadata is not sufficient to identify a ROHand. On macOS, `/dev/cu.*` candidates are presented before corresponding `/dev/tty.*` candidates because callout devices are the preferred user-initiated serial endpoint. This is presentation order only: discovery never auto-selects a port, even when exactly one candidate is present. Every platform requires the user to supply or explicitly confirm the device path or COM name.
 
 Discovery does not open a candidate or test whether it responds.
 
@@ -282,11 +293,13 @@ HAND_GetFingerPosAll(
 )
 ```
 
-The backend records both device target and current position. Each logical value is validated within `0..65535` and converted using:
+The backend records both the reported device target position (`target_pos`) and reported current position (`current_pos`). Each logical value is validated within `0..65535` and converted using:
 
 ```text
-normalized = logical_position / 65535.0
+normalized_logical_position = logical_position / 65535.0
 ```
+
+State fields and logs use the explicit name `normalized_logical_position` so that the value is not confused with a calibrated joint angle, Cartesian position, or physical displacement.
 
 Invalid dimensions, invalid ranges, SDK errors, remote errors, or timeouts produce no state update and keep writes disabled.
 
@@ -305,7 +318,7 @@ Rules:
 
 - Only an explicit user action can transition `STATE_KNOWN` to `ENABLED`.
 - Disconnect, timeout, protocol mismatch, invalid state, SDK error, rate violation, or stop request clears `ENABLED`.
-- A requested target is clamped to `[0.0, 1.0]` and limited relative to the last observed or accepted target.
+- A requested normalized logical target is clamped to `[0.0, 1.0]` and limited relative to the last observed or accepted target.
 - The normal maximum step is 0.05 per actuator.
 - The first deliberate physical movement uses 0.01 on one actuator.
 - The initial sustained command rate is capped at 20 Hz; the first movement procedure operates at no more than 1 Hz.
@@ -320,7 +333,7 @@ The implementation and software tests stop before this sequence. Each physical s
 2. Open the explicit port and run the read-only identity probe.
 3. Read current and target logical position for all six actuators.
 4. Confirm the reported actuator order and direction against the exact model documentation and unloaded hand.
-5. Perform the first write by sending the observed current-position vector back through `HAND_SetFingerPosAll`, using the lowest model-verified nonzero speed. This is a write-path check with no intentional displacement.
+5. Perform the first write by replaying the reported `target_pos` vector through `HAND_SetFingerPosAll`, using the lowest AP001-verified nonzero speed. Replaying the device's target, rather than `current_pos`, leaves the requested endpoint unchanged if the mechanism is still settling and is the no-intentional-displacement write-path check.
 6. Read state again and require no unexpected displacement or error.
 7. Move only the confirmed index actuator by 0.01 normalized in a direction that remains in range, at no more than 1 Hz.
 8. Read state, record the observed change, and return to the recorded starting target.
@@ -339,10 +352,10 @@ configured model
 transport and explicit port
 hand ID and master ID
 reported protocol, firmware, and hardware versions
-requested normalized target
-limited normalized target
+requested normalized logical target
+limited normalized logical target
 SDK logical target
-observed logical and normalized state
+observed logical and normalized logical state
 clamp or step-limit event
 SDK and remote error
 safety state before and after the operation
@@ -367,16 +380,17 @@ Logs do not claim physical latency from a host round trip alone. Command/state l
 Implementation follows red-green-refactor in this order:
 
 1. Serial discovery returns structured candidates and never opens a port.
-2. Ambiguous discovery requires an explicit port.
+2. Discovery always requires an explicitly supplied or confirmed port, including when only one candidate is present.
 3. Backend construction and import have no device side effects.
-4. Logical positions convert correctly to and from normalized values.
+4. Logical positions convert correctly to and from `normalized_logical_position` values.
 5. Model/protocol mismatch prevents the verified state.
 6. A successful fake read creates a timestamped `ROHandState`.
 7. Writes fail while disconnected, unverified, state-unknown, or disabled.
 8. Step and rate violations are limited or rejected according to configuration.
 9. SDK errors clear enablement and appear in event records.
 10. Dry-run orchestration completes without calling the SDK transport.
-11. A fake-backend hold write and 0.01 single-actuator cycle satisfy the full software flow.
+11. A fake-backend no-displacement write replays reported `target_pos`, not `current_pos`.
+12. A fake-backend hold write and 0.01 single-actuator cycle satisfy the full software flow.
 
 External behavior is asserted through state, returned records, exceptions, and logs. A fake SDK facade is used only at the unavoidable hardware boundary.
 
@@ -391,16 +405,19 @@ Before implementation is called complete:
 - Run `git diff --check`.
 - Run the software-only matrix on macOS, Ubuntu, and Windows for Python 3.12 and 3.13.
 - Confirm that no ordinary test, import, discovery command, or dry-run opens a serial/CAN device.
-- Confirm that all hardware evidence remains pending until the corresponding physical procedure is explicitly approved and executed.
+- Confirm that AP001 remains `hardware-pending` until its physical procedure is explicitly approved and executed successfully.
+- Confirm that A002 and AP002 remain profile-defined and `hardware-pending` throughout v0.1.
 
 ## Acceptance criteria for the implementation milestone
 
 - The base package works without ROHand dependencies.
 - The optional serial backend imports and passes software tests on macOS, Linux, and Windows.
 - A deterministic fake backend covers the complete Recipe 001 flow.
-- Port discovery is read-only and requires explicit selection when ambiguous.
+- Port discovery is read-only, presents macOS `/dev/cu.*` candidates preferentially, and never auto-selects a port.
 - The normalized `[0.0, 1.0]`, 0.05 step, 20 Hz rate, explicit-enable, and hold-stop constraints remain enforced outside the vendor SDK.
 - A002, AP001, and AP002 remain separate profiles with no inferred force/tactile parity.
+- AP001 is the only v0.1 physical-verification target; A002 and AP002 remain profile-defined and hardware-pending.
 - All hardware communication is delegated to the pinned public SDK.
+- USB-RS485 is described only as an electrical/transport layer and is not treated as evidence of Modbus; the backend uses the public OHand Serial SDK.
 - Documentation names the exact upstream revision and its upstream-declared license.
 - The implementation stops before opening or commanding physical hardware unless the user separately approves that stage.
